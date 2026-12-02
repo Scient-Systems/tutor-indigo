@@ -47,21 +47,22 @@ const SqaMembershipInstrument = () => {
   }, [hidden]);
 
   const fallbackLevels = [
-    { slug: 'free', display_name: 'Free', rank: 0 },
-    { slug: 'basic', display_name: 'Basic', rank: 1 },
-    { slug: 'premium', display_name: 'Premium', rank: 2 },
+    { slug: 'bronze', display_name: 'Bronze', rank: 0 },
+    { slug: 'silver', display_name: 'Silver', rank: 1 },
+    { slug: 'gold', display_name: 'Gold', rank: 2 },
     { slug: 'enterprise', display_name: 'Enterprise', rank: 3 },
   ];
   const tierColors = {
-    free: '#8E9CC0',
-    basic: '#9F8BFF',
-    premium: '#A9BC3F',
+    bronze: '#C9895B',
+    silver: '#B9C3D8',
+    gold: '#E6B940',
     enterprise: '#45C48A',
   };
 
   // Altimeter tape: highest tier on top.
   const tiers = (levels || fallbackLevels).slice().sort((a, b) => b.rank - a.rank);
-  const currentSlug = membership && membership.level_slug ? membership.level_slug : 'free';
+  // No membership row means the free level: the lowest tier, whatever it is called.
+  const currentSlug = membership && membership.level_slug ? membership.level_slug : null;
   const currentTier = tiers.find((t) => t.slug === currentSlug) || tiers[tiers.length - 1];
   const isTop = memberLoaded && currentTier && tiers.length && currentTier.slug === tiers[0].slug;
   const payBase = '/sqa-payment';   // same host as this page

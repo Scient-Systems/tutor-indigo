@@ -71,16 +71,16 @@ sqa_membership_url = (mfe_base + '/sqa-payment') if mfe_base else ''
                 <div class="mer-instrument">
                   <p class="mer-microlabel">${_("Membership · Access levels")}</p>
                   <ol class="mer-tiers">
-                    <li class="mer-tier mer-tier-free">
-                      <span class="t-name">${_("Free")}</span>
+                    <li class="mer-tier mer-tier-bronze">
+                      <span class="t-name">${_("Bronze")}</span>
                       <span class="t-gauge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
                     </li>
-                    <li class="mer-tier mer-tier-basic">
-                      <span class="t-name">${_("Basic")}</span>
+                    <li class="mer-tier mer-tier-silver">
+                      <span class="t-name">${_("Silver")}</span>
                       <span class="t-gauge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
                     </li>
-                    <li class="mer-tier mer-tier-premium">
-                      <span class="t-name">${_("Premium")}</span>
+                    <li class="mer-tier mer-tier-gold">
+                      <span class="t-name">${_("Gold")}</span>
                       <span class="t-gauge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
                     </li>
                     <li class="mer-tier mer-tier-enterprise">
@@ -97,7 +97,7 @@ sqa_membership_url = (mfe_base + '/sqa-payment') if mfe_base else ''
                     <a class="mer-glowlink" href="${sqa_membership_url}">${_("View membership plans")} <span aria-hidden="true">&rarr;</span></a>
                   % endif
                 </div>
-                <div class="mer-sat" aria-hidden="true">${_("Membership")} · <strong>${_("Premium")}</strong></div>
+                <div class="mer-sat" aria-hidden="true">${_("Membership")} · <strong>${_("Gold")}</strong></div>
               </aside>
 
             </div>

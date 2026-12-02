@@ -385,16 +385,16 @@ main.mer-index section.home {
         }
 
         // lit segments per level — each tier in its own instrument color
-        .mer-tier-free .t-gauge i:nth-child(-n+1) {
-            background: #8E9CC0;
+        .mer-tier-bronze .t-gauge i:nth-child(-n+1) {
+            background: #C9895B;
         }
-        .mer-tier-basic .t-gauge i:nth-child(-n+2) {
-            background: #9F8BFF;
-            box-shadow: 0 0 10px rgba(159, 139, 255, 0.45);
+        .mer-tier-silver .t-gauge i:nth-child(-n+2) {
+            background: #B9C3D8;
+            box-shadow: 0 0 10px rgba(185, 195, 216, 0.4);
         }
-        .mer-tier-premium .t-gauge i:nth-child(-n+3) {
-            background: #A9BC3F;
-            box-shadow: 0 0 10px rgba(169, 188, 63, 0.45);
+        .mer-tier-gold .t-gauge i:nth-child(-n+3) {
+            background: #E6B940;
+            box-shadow: 0 0 10px rgba(230, 185, 64, 0.45);
         }
         .mer-tier-enterprise .t-gauge i:nth-child(-n+4) {
             background: #45C48A;
