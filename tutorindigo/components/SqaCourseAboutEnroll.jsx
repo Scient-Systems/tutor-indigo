@@ -73,6 +73,7 @@ const SqaCourseAboutEnroll = ({ ecommerceCheckout, onEcommerceCheckout, onEnroll
   const [eligible, setEligible] = useState(null);
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(false);
+  const [purchase, setPurchase] = useState(null);
   const payments = useSqaPaymentsOn();
 
   useEffect(() => {
@@ -91,6 +92,10 @@ const SqaCourseAboutEnroll = ({ ecommerceCheckout, onEcommerceCheckout, onEnroll
     http.get(`${base}/course/${course}/check/${name}/`)
       .then(({ data }) => { if (alive) { setEligible(!!data.eligible); } })
       .catch(() => {});
+    // Can this learner buy just this course? (task-purchase-02)
+    http.get(`${base}/course/${course}/purchase/`)
+      .then(({ data }) => { if (alive) { setPurchase(data); } })
+      .catch(() => {});
     return () => { alive = false; };
   }, []);
 
@@ -99,6 +104,15 @@ const SqaCourseAboutEnroll = ({ ecommerceCheckout, onEcommerceCheckout, onEnroll
   const plans = payments !== true
     ? null
     : <a className="btn btn-primary" href="/sqa-payment">See membership plans</a>;
+
+  // "Buy this course – $49": only when for sale to this learner, not owned, payments on.
+  const buy = (payments === true && purchase && purchase.for_sale && !purchase.owned)
+    ? (
+      <a className="btn btn-outline-primary" href={`/sqa-payment/checkout?course_id=${encodeURIComponent(courseId)}`}>
+        Buy this course – {sqaFormatPrice(purchase.amount, purchase.currency)}
+      </a>
+    )
+    : null;
 
   // Paid seats, and anonymous visitors: the stock flow already does the right thing.
   if (ecommerceCheckout || !user || !courseId) {
@@ -144,7 +158,12 @@ const SqaCourseAboutEnroll = ({ ecommerceCheckout, onEcommerceCheckout, onEnroll
       <SqaCourseRequirement req={req} />
       {message && <p role="status" className="sqa-enroll-msg text-danger mb-2">{message}</p>}
       {blocked
-        ? (sqaCanUpgrade(req, membership) && plans)
+        ? (
+          <div className="d-flex flex-wrap gap-2">
+            {buy}
+            {sqaCanUpgrade(req, membership) && plans}
+          </div>
+        )
         : (
           <button type="button" className="btn btn-primary" disabled={pending} onClick={enroll}>
             {pending ? 'Enrolling...' : 'Enroll now'}

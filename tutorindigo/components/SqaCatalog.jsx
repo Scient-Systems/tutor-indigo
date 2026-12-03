@@ -132,7 +132,7 @@ const SqaCatGauge = ({ level }) => {
 
 // ---- the card: used by the homepage list and the full catalog page ----------
 const SqaCatalogCard = ({
-  courseId, title, code, level, tags, start, advertisedStart, imageUrl,
+  courseId, title, code, level, tags, start, advertisedStart, imageUrl, price,
 }) => {
   const tagList = Array.isArray(tags) ? tags : [];
   const open = sqaCatIsOpen(start);
@@ -155,6 +155,8 @@ const SqaCatalogCard = ({
         <span className="sqa-cat-meta">
           <span className="sqa-cat-code">{code}</span>
           {state ? <span className={open ? 'sqa-cat-state open' : 'sqa-cat-state'}>{state}</span> : null}
+          {/* Buyable on its own: the price, so learners know before opening it (task-purchase-06). */}
+          {price ? <span className="sqa-cat-state sqa-cat-price">{sqaFormatPrice(price.amount, price.currency)}</span> : null}
         </span>
       </span>
     </a>
@@ -268,6 +270,8 @@ const SqaCatalogList = ({ searchString = '', flat = false }) => {
   const [aggs, setAggs] = useState({});
   const [status, setStatus] = useState('loading');
   const [attempt, setAttempt] = useState(0);
+  // Price tags for the cards shown, one batch request (SqaFeatures.jsx).
+  const prices = useSqaCoursePrices(rows.map((r) => r.courseId));
 
   // A filter change and the return to page one happen in the same handler, so
   // React batches them into ONE fetch. (A separate "reset page" effect would
@@ -404,7 +408,7 @@ const SqaCatalogList = ({ searchString = '', flat = false }) => {
 
         {status === 'ready' && rows.length ? (
           <div className="sqa-cat-grid">
-            {rows.map((r) => <SqaCatalogCard key={r.courseId} {...r} />)}
+            {rows.map((r) => <SqaCatalogCard key={r.courseId} {...r} price={prices[r.courseId]} />)}
           </div>
         ) : null}
 

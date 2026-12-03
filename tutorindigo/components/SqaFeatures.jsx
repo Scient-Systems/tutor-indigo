@@ -31,3 +31,41 @@ const useSqaPaymentsOn = () => {
   }, []);
   return on;
 };
+
+// ---- single-course purchases (sqa_django_app task-purchase-02/02b) ------------
+
+// "49.00", "usd" -> "$49.00" in the visitor's locale. Never a hard-coded price.
+const sqaFormatPrice = (amount, currency) => {
+  const code = (currency || 'usd').toUpperCase();
+  try {
+    return new Intl.NumberFormat(undefined, { style: 'currency', currency: code }).format(Number(amount));
+  } catch (e) {
+    return `${amount} ${code}`;
+  }
+};
+
+// Prices of the given courses for this visitor: one request per 50 courses
+// (GET /sqa/api/purchase/prices/), merged. Only courses they can buy appear.
+// Nothing while payments are off or until the answer is in.
+const useSqaCoursePrices = (courseIds) => {
+  const payments = useSqaPaymentsOn();
+  const [prices, setPrices] = useState({});
+  const ids = Array.from(new Set(courseIds.filter(Boolean)));
+  const key = ids.join('|');
+  useEffect(() => {
+    if (payments !== true || !ids.length) { setPrices({}); return undefined; }
+    let alive = true;
+    const chunks = [];
+    for (let i = 0; i < ids.length; i += 50) { chunks.push(ids.slice(i, i + 50)); }
+    Promise.all(chunks.map((chunk) => {
+      const qs = chunk.map((id) => `course_id=${encodeURIComponent(id)}`).join('&');
+      return fetch(`${getConfig().LMS_BASE_URL}/sqa/api/purchase/prices/?${qs}`, { credentials: 'include' })
+        .then((res) => (res.ok ? res.json() : {}))
+        .catch(() => ({}));
+    })).then((parts) => {
+      if (alive) { setPrices(Object.assign({}, ...parts)); }
+    });
+    return () => { alive = false; };
+  }, [payments, key]);
+  return prices;
+};
