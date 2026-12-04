@@ -151,7 +151,13 @@ const SqaCourseAboutEnroll = ({ ecommerceCheckout, onEcommerceCheckout, onEnroll
   };
 
   const blocked = eligible === false;
-  const message = error || (blocked ? (sqaBlockedReason(req, membership) || 'You can\'t enroll in this course yet.') : null);
+  // Price and no required level: sold individually, no membership includes it
+  // (sqa_django_app task-purchase-08). The plans button stays hidden (sqaCanUpgrade).
+  const buyOnly = blocked && !!req && !req.required_level && !(req.required_tags || []).length;
+  const blockedReason = buyOnly
+    ? 'This course is sold individually.'
+    : (sqaBlockedReason(req, membership) || 'You can\'t enroll in this course yet.');
+  const message = error || (blocked ? blockedReason : null);
 
   return (
     <div className="sqa-enroll d-flex flex-column align-items-start">
