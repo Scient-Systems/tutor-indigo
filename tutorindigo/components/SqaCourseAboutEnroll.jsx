@@ -54,7 +54,21 @@ const sqaCanUpgrade = (req, membership) => {
   return !membership || req.required_rank == null || membership.rank < req.required_rank;
 };
 
-const SqaCourseRequirement = ({ req }) => {
+const SqaEnrollIcon = ({ kind }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+    strokeLinejoin="round" aria-hidden="true" focusable="false">
+    {kind === 'lock' && <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>}
+    {kind === 'tag' && <><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><circle cx="7.5" cy="7.5" r="1.5" /></>}
+    {kind === 'check' && <path d="M20 6 9 17l-5-5" />}
+    {kind === 'alert' && <><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5v.01" /></>}
+  </svg>
+);
+
+// What this course needs, as a small chip above the Enroll button.
+const SqaCourseRequirement = ({ req, owned }) => {
+  if (owned) {
+    return <span className="sqa-enroll-chip"><SqaEnrollIcon kind="check" />You own this course</span>;
+  }
   if (!req) { return null; }
   const parts = [];
   if (req.required_level) { parts.push(`${req.required_level_display} plan`); }
@@ -62,8 +76,48 @@ const SqaCourseRequirement = ({ req }) => {
     parts.push(`${req.required_tags.map(sqaTagLabel).join(', ')} accounts`);
   }
   if (!parts.length) { return null; }
-  return <p className="sqa-enroll-req mb-2">Requires: {parts.join(' · ')}</p>;
+  return <span className="sqa-enroll-chip"><SqaEnrollIcon kind="lock" />{parts.join(' · ')}</span>;
 };
+
+// Title and one sentence for a learner who can't enroll yet.
+const sqaEnrollNotice = (req, membership, opts) => {
+  const { buyOnly, canBuy, canUpgrade } = opts;
+  if (buyOnly) {
+    return {
+      icon: 'tag',
+      title: 'Sold individually',
+      text: canBuy
+        ? 'No membership includes this course. Buy it once and keep it.'
+        : 'No membership includes this course, and it isn\'t on sale right now.',
+    };
+  }
+  const level = req && req.required_level ? req.required_level_display : null;
+  const lowRank = !membership || (req && req.required_rank != null && membership.rank < req.required_rank);
+  if (level && lowRank) {
+    const now = membership ? `You're on ${membership.level_display}.` : 'You don\'t have a membership yet.';
+    let next = '';
+    if (canUpgrade && canBuy) { next = ' Upgrade your plan, or buy just this course.'; }
+    else if (canUpgrade) { next = ' Upgrade your plan to enroll.'; }
+    else if (canBuy) { next = ' You can buy just this course.'; }
+    return { icon: 'lock', title: `${level} plan course`, text: now + next };
+  }
+  const reason = sqaBlockedReason(req, membership);
+  return {
+    icon: 'lock',
+    title: reason ? 'Not open to your account' : 'You can\'t enroll yet',
+    text: (reason || '') + (canBuy ? `${reason ? ' ' : ''}You can buy just this course.` : ''),
+  };
+};
+
+const SqaEnrollNotice = ({ notice, error }) => (
+  <div role="status" className={`sqa-enroll-notice${error ? ' sqa-enroll-notice-error' : ''}`}>
+    <span className="sqa-enroll-notice-icon"><SqaEnrollIcon kind={notice.icon} /></span>
+    <div>
+      <p className="sqa-enroll-notice-title">{notice.title}</p>
+      {notice.text && <p className="sqa-enroll-notice-text">{notice.text}</p>}
+    </div>
+  </div>
+);
 
 const SqaCourseAboutEnroll = ({ ecommerceCheckout, onEcommerceCheckout, onEnroll, isEnrollmentPending }) => {
   const user = getAuthenticatedUser();
@@ -103,12 +157,12 @@ const SqaCourseAboutEnroll = ({ ecommerceCheckout, onEcommerceCheckout, onEnroll
   // No plans link while payments are off (SqaFeatures.jsx).
   const plans = payments !== true
     ? null
-    : <a className="btn btn-primary" href="/sqa-payment">See membership plans</a>;
+    : <a className="btn btn-outline-primary" href="/sqa-payment">See membership plans</a>;
 
   // "Buy this course – $49": only when for sale to this learner, not owned, payments on.
   const buy = (payments === true && purchase && purchase.for_sale && !purchase.owned)
     ? (
-      <a className="btn btn-outline-primary" href={`/sqa-payment/checkout?course_id=${encodeURIComponent(courseId)}`}>
+      <a className="btn btn-primary" href={`/sqa-payment/checkout?course_id=${encodeURIComponent(courseId)}`}>
         Buy this course – {sqaFormatPrice(purchase.amount, purchase.currency)}
       </a>
     )
@@ -154,28 +208,29 @@ const SqaCourseAboutEnroll = ({ ecommerceCheckout, onEcommerceCheckout, onEnroll
   // Price and no required level: sold individually, no membership includes it
   // (sqa_django_app task-purchase-08). The plans button stays hidden (sqaCanUpgrade).
   const buyOnly = blocked && !!req && !req.required_level && !(req.required_tags || []).length;
-  const blockedReason = buyOnly
-    ? 'This course is sold individually.'
-    : (sqaBlockedReason(req, membership) || 'You can\'t enroll in this course yet.');
-  const message = error || (blocked ? blockedReason : null);
+  const canUpgrade = !!plans && sqaCanUpgrade(req, membership);
+  let notice = null;
+  if (error) {
+    notice = { icon: 'alert', title: 'Couldn\'t enroll', text: error };
+  } else if (blocked) {
+    notice = sqaEnrollNotice(req, membership, { buyOnly, canBuy: !!buy, canUpgrade });
+  }
+  const owned = !!(purchase && purchase.owned);
 
   return (
-    <div className="sqa-enroll d-flex flex-column align-items-start">
-      <SqaCourseRequirement req={req} />
-      {message && <p role="status" className="sqa-enroll-msg text-danger mb-2">{message}</p>}
-      {blocked
-        ? (
-          <div className="d-flex flex-wrap gap-2">
-            {buy}
-            {sqaCanUpgrade(req, membership) && plans}
-          </div>
-        )
-        : (
-          <button type="button" className="btn btn-primary" disabled={pending} onClick={enroll}>
-            {pending ? 'Enrolling...' : 'Enroll now'}
-          </button>
-        )}
-      {error && !blocked && sqaCanUpgrade(req, membership) && <div className="mt-2">{plans}</div>}
+    <div className="sqa-enroll">
+      {!blocked && <SqaCourseRequirement req={req} owned={owned} />}
+      {notice && <SqaEnrollNotice notice={notice} error={!!error} />}
+      <div className="sqa-enroll-actions">
+        {blocked
+          ? <>{buy}{canUpgrade && plans}</>
+          : (
+            <button type="button" className="btn btn-primary" disabled={pending} onClick={enroll}>
+              {pending ? 'Enrolling...' : 'Enroll now'}
+            </button>
+          )}
+        {error && !blocked && canUpgrade && plans}
+      </div>
     </div>
   );
 };

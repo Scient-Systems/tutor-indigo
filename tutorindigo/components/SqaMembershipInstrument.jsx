@@ -49,13 +49,13 @@ const SqaMembershipInstrument = () => {
   const fallbackLevels = [
     { slug: 'bronze', display_name: 'Bronze', rank: 0 },
     { slug: 'silver', display_name: 'Silver', rank: 1 },
-    { slug: 'gold', display_name: 'Gold', rank: 2 },
+    { slug: 'platinum', display_name: 'Platinum', rank: 2 },
     { slug: 'enterprise', display_name: 'Enterprise', rank: 3 },
   ];
   const tierColors = {
     bronze: '#C9895B',
     silver: '#B9C3D8',
-    gold: '#E6B940',
+    platinum: '#E8ECF7',
     enterprise: '#45C48A',
   };
 
