@@ -379,19 +379,31 @@ nav.wrapper-preview-menu {
         background: none;
       }
 
+      // Same as the MFE course tabs (Paragon nav-underline-tabs + brand-openedx
+      // _learning.scss / _grove.scss): Hanken Grotesk 14/500, 0.5rem 1rem, a 2px
+      // bottom line that is the iris gradient on the active tab.
       a,
       button {
-        border-width: 2px;
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border: 0;
+        border-top: 2px solid transparent;
+        border-bottom: 2px solid transparent;
+        font-family: $font-family-body;
         font-size: 14px;
         font-weight: 500;
+        letter-spacing: normal;
+        line-height: 1.5;
+        text-transform: none;
         color: $light-dark;
-        &:hover, &:visited {
+        &:hover, &:focus, &:visited {
           color: $dark;
-          border-color: transparent;
+          text-decoration: none;
         }
         &.active {
           color: $dark;
-          border-color: $primary;
+          border-bottom-color: transparent;
+          border-image: linear-gradient(90deg, #5A41C4, #8CA12C, #1E8A55) 1;
         }
       }
     }
@@ -1052,14 +1064,13 @@ body.indigo-dark-theme {
       border-bottom: 1px solid $primary-light-d;
       li {
         a {
-          color: $text-color-d;
-          &:hover, &:visited {
-            color: $text-color-primary;
-            border-color: transparent;
+          color: $text-color-primary;
+          &:hover, &:focus, &:visited {
+            color: $text-color-d;
           }
           &.active {
             color: $text-color-d;
-            border-color: $text-color-d;
+            border-image: linear-gradient(90deg, #9F8BFF, #C6D465, #45C48A) 1;
           }
         }
       }
